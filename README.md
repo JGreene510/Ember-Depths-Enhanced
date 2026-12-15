@@ -1,8 +1,7 @@
 # Ember Depths Enhanced
 
-[![MIT License](https://img.shields.io/badge/License-MIT-orange.svg)](LICENSE)
 
-**Play:** [jgreene510.github.io/Ember-Depths-Enhanced](https://jgreene510.github.io/Ember-Depths-Enhanced/)
+**Play:** [🎮Play Here!](https://jgreene510.github.io/Ember-Depths-Enhanced/)
 
 Ember Depths Enhanced is a browser-based, first-person fantasy dungeon crawler. Explore 25 torchlit floors, collect equipment and magic, open locked vaults, visit merchants, and face three major bosses.
 
