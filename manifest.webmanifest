@@ -1,18 +1,55 @@
 {
-  "name": "Ember Depths",
+  "id": "./",
+  "name": "Ember Depths Enhanced",
   "short_name": "Ember Depths",
-  "description": "A first-person 3D dungeon crawler. Descend 25 torchlit floors and face a drake, a possessed Princess and an Evil Warlock.",
+  "description": "A first-person fantasy dungeon crawler. Explore 25 torchlit floors, master fire, frost and storm magic, and face three major bosses.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#11141b",
   "theme_color": "#11141b",
-  "lang": "en",
-  "categories": ["games"],
+  "categories": ["games", "entertainment"],
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/screenshots/title-screen.png",
+      "sizes": "1440x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Ember Depths title screen"
+    },
+    {
+      "src": "./assets/screenshots/dungeon-gameplay.png",
+      "sizes": "1440x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "First-person dungeon gameplay"
+    },
+    {
+      "src": "./assets/screenshots/ending-cutscene.png",
+      "sizes": "1358x764",
+      "type": "image/png",
+      "label": "Ending cutscene with the defeated Warlock"
+    }
   ]
 }
