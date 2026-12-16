@@ -315,7 +315,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
 
       <div class="overlay" id="pause" hidden>
         <h2>Paused</h2>
-        <p class="dim">The dungeon holds its breath. Press P, Start, or Resume to continue. Controller: D-pad or left stick to choose, A to select.</p>
+        <p class="dim">The dungeon holds its breath. Press P, Start, or Resume to continue. Controller: D-pad or left stick left/right to choose, A to select.</p>
         <div class="shopfoot">
           <button class="primary" id="resumeBtn">Resume</button>
           <button id="pauseMusicBtn">Music: on</button>
@@ -2240,9 +2240,9 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     pad.attack = cur[7] || cur[0]; pad.cast = cur[6] || cur[1] || cur[2];
     if (cine) { padPrev = cur; return; }
     if (paused) {
-      /* pause menu: D-pad or left stick up/down to choose, A to select, B or Start to resume, Back toggles pause */
+      /* pause menu: D-pad or left stick left/right to choose, A to select, B or Start to resume, Back toggles pause */
       pad.attack = pad.cast = false;
-      var nav = edge(12) ? -1 : edge(13) ? 1 : 0, sy = g.axes[1] || 0, sd = sy < -0.6 ? -1 : (sy > 0.6 ? 1 : 0);
+      var nav = edge(14) ? -1 : edge(15) ? 1 : 0, sx = g.axes[0] || 0, sd = sx < -0.6 ? -1 : (sx > 0.6 ? 1 : 0);
       if (!nav && sd && sd !== padNavPrev) nav = sd;
       padNavPrev = sd;
       if (nav) setPauseSel(pauseSel + nav);
