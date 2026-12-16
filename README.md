@@ -17,10 +17,6 @@ Ember Depths Enhanced is a browser-based, first-person fantasy dungeon crawler. 
 
 ![First-person dungeon gameplay with the character HUD, action bar, and minimap](assets/screenshots/dungeon-gameplay.png)
 
-### The ending
-
-![Ending cutscene showing the defeated Warlock bound in chains](assets/screenshots/ending-cutscene.png)
-
 ## Features
 
 - **25-floor adventure** through torchlit, procedurally laid-out dungeon levels.
