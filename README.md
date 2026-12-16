@@ -28,7 +28,8 @@ Ember Depths Enhanced is a browser-based, first-person fantasy dungeon crawler. 
 - **Merchant stops** along the descent, with items purchased using collected gold.
 - **First-person combat** against dungeon creatures, including ranged skeleton archers.
 - **Fantasy cutscenes** for the major story moments and ending.
-- **Customizable mouse turning sensitivity**, pointer-lock mouse look, and click-and-drag turning.
+- **Customizable mouse turning sensitivity** pointer-lock mouse look, and click-and-drag turning.
+- **Customizable UI Bar** Can scale the UI up or down as you desire.
 - **Controller support** through the browser Gamepad API.
 - **Touch controls** for touch-screen devices.
 - **Sound and music** generated with the Web Audio API.
