@@ -60,6 +60,8 @@ h1 { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height
 button { font: inherit; color: var(--bone); background: var(--panel); border: 1px solid var(--stone); padding: 6px 14px; cursor: pointer; }
 button:hover { border-color: var(--ember); color: var(--ember); }
 button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+button.padsel { border-color: var(--ember); color: var(--ember); box-shadow: 0 0 0 2px rgba(224,121,58,.55), 0 0 14px rgba(224,121,58,.5); }
+button.primary.padsel { color: #1a1008; filter: brightness(1.12); }
 button.primary { background: var(--ember); color: #1a1008; border-color: var(--ember); font-weight: 600; padding: 8px 18px; }
 button.primary:hover { color: #1a1008; filter: brightness(1.1); }
 .stage { border: 1px solid var(--line); background: #05060a; touch-action: none; }
@@ -313,7 +315,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
 
       <div class="overlay" id="pause" hidden>
         <h2>Paused</h2>
-        <p class="dim">The dungeon holds its breath. Press P, Start, or Resume to continue.</p>
+        <p class="dim">The dungeon holds its breath. Press P, Start, or Resume to continue. Controller: D-pad or left stick to choose, A to select.</p>
         <div class="shopfoot">
           <button class="primary" id="resumeBtn">Resume</button>
           <button id="pauseMusicBtn">Music: on</button>
@@ -1743,13 +1745,20 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     return { x: 0, y: 0, a: 0, hp: 40, mhp: 40, mp: 30, mmp: 30, atk: 0, def: 0, lvl: 1, xp: 0, gold: 0, kills: 0,
       cd: 0, swing: 0, hitT: 0, hurt: 0, castCd: 0, castAnim: 0, spell: 0, keys: 0, known: [false, false, false] };
   }
-  var paused = false, pauseEl = document.getElementById('pause');
+  var paused = false, pauseEl = document.getElementById('pause'), pauseSel = 0, padNavPrev = 0;
+  function pauseBtns() { return [document.getElementById('resumeBtn'), document.getElementById('pauseMusicBtn'), document.getElementById('pauseRestartBtn')]; }
+  function setPauseSel(i) {
+    var b = pauseBtns(), n = b.length;
+    pauseSel = ((i % n) + n) % n;
+    for (var k = 0; k < n; k++) if (b[k]) b[k].classList.toggle('padsel', k === pauseSel);
+  }
   function setPaused(val) {
     if (!running || over || shopping || cine) return;
     paused = !!val;
     keys = {}; strikeReq = false; castReq = false;
     if (pauseEl) pauseEl.hidden = !paused;
     if (paused) {
+      setPauseSel(0); padNavPrev = 0;
       try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
       say('Game paused.', COL.gold);
     } else {
@@ -2230,6 +2239,17 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     pad.s = dz(g.axes[0] || 0); pad.f = -dz(g.axes[1] || 0); pad.t = dz(g.axes[2] || 0);
     pad.attack = cur[7] || cur[0]; pad.cast = cur[6] || cur[1] || cur[2];
     if (cine) { padPrev = cur; return; }
+    if (paused) {
+      /* pause menu: D-pad or left stick up/down to choose, A to select, B or Start to resume, Back toggles pause */
+      pad.attack = pad.cast = false;
+      var nav = edge(12) ? -1 : edge(13) ? 1 : 0, sy = g.axes[1] || 0, sd = sy < -0.6 ? -1 : (sy > 0.6 ? 1 : 0);
+      if (!nav && sd && sd !== padNavPrev) nav = sd;
+      padNavPrev = sd;
+      if (nav) setPauseSel(pauseSel + nav);
+      if (edge(8) || edge(9) || edge(1)) setPaused(false);
+      else if (edge(0)) { var pb = pauseBtns()[pauseSel]; if (pb) pb.click(); }
+      padPrev = cur; return;
+    }
     if (shopping) {
       if (edge(12)) shopMove(-1); if (edge(13)) shopMove(1);
       if (edge(0)) shopBuy(shopSel); if (edge(1) || edge(9)) closeShop();
@@ -2244,7 +2264,6 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
       if (running && !over && !shopping && !cine) togglePause();
       else setMuted(!AU.muted);
     }
-    if (paused && (edge(0) || edge(9))) setPaused(false);
     padPrev = cur;
   }
 
