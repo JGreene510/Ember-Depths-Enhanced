@@ -8,12 +8,8 @@
 <meta name="author" content="John Greene">
 <meta name="theme-color" content="#11141b">
 <link rel="canonical" href="https://jgreene510.github.io/Ember-Depths-Enhanced/">
-<link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/favicon-16.png">
-<link rel="icon" href="./favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="./assets/icons/favicon-48.png?v=5">
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=5">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1774,7 +1770,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     if (intro === true) startCine('intro');
   }
   function finish(title, text) {
-    over = true; running = false; clearSave(); musicPlay(null, 2);
+    over = true; running = false; shake = 0; flashA = 0; clearSave(); musicPlay(null, 2);
     try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
     overlay.innerHTML = '<h2></h2><p></p><button class="primary" id="again">Descend again</button>';
     overlay.querySelector('h2').textContent = title;
@@ -3419,9 +3415,9 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
       cnt++;
     }
     for (i = 0; i < ents.length; i++) {
-      var e = ents[i], bob = e.moving ? Math.abs(Math.sin(time * 7 + e.ph)) * 0.03 : 0;
-      pushSpr(e.x, e.y, SPR[e.tex], e.sc * (1 + e.lunge * 0.18), (e.fl ? e.fl + Math.sin(time * 2 + e.ph) * 0.05 : 0) + bob,
-        e.hurt > 0, e.freeze > 0 ? 1 : (e.burn > 0 ? 2 : 0), false);
+      var e = ents[i], bob = (e.moving && !over) ? Math.abs(Math.sin(time * 7 + e.ph)) * 0.03 : 0;
+      pushSpr(e.x, e.y, SPR[e.tex], e.sc * (1 + (over ? 0 : e.lunge) * 0.18), (e.fl ? e.fl + Math.sin(time * 2 + e.ph) * 0.05 : 0) + bob,
+        (e.hurt > 0 && !over), e.freeze > 0 ? 1 : (e.burn > 0 ? 2 : 0), false);
     }
     for (i = 0; i < items.length; i++) {
       var it = items[i], magic = it.k === 'wand' || it.k === 'frost' || it.k === 'storm' || it.k === 'key';
