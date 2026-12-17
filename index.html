@@ -733,9 +733,9 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
       { bob: 1.0, sway: -0.3, tilt: -0.02, a1: -0.28, a2: 0.09, wr: 0.08, wk: 0.93, b1: 0.15, b2: 0.1, hd: 0, hr: 0.02 },
       { bob: 0.5, sway: -0.4, tilt: -0.03, a1: -0.72, a2: 0.06, wr: 0.05, wk: 0.8, b1: 0.35, b2: 0.2, hd: -0.5, hr: 0.03 },
       { bob: -1.0, sway: -0.5, tilt: -0.04, a1: -1.27, a2: 0.22, wr: 0, wk: 0.6, b1: 0.6, b2: 0.3, hd: -1.2, hr: 0.04 },
-      { bob: 3.5, sway: 0.2, tilt: 0.04, a1: 0.1, a2: -1.61, wr: -2.95, wk: 0.75, b1: -0.4, b2: -0.3, hd: 2.5, hr: -0.03 },
-      { bob: 3.0, sway: 0.3, tilt: 0.05, a1: 0.39, a2: -2.49, wr: -3.05, wk: 0.8, b1: -0.3, b2: -0.2, hd: 2, hr: -0.04 },
-      { bob: 1.5, sway: 0.2, tilt: 0.02, a1: -0.86, a2: -1.51, wr: 0.9, wk: 0.85, b1: -0.1, b2: 0, hd: 1, hr: -0.02 }
+      { bob: 3.5, sway: 0.2, tilt: 0.04, ra: [76,51,80,63], wr: -2.60, wk: 0.72, b1: -0.4, b2: -0.3, hd: 2.5, hr: -0.03 },
+      { bob: 3.0, sway: 0.3, tilt: 0.05, ra: [74,53,76,65], wr: -2.45, wk: 0.72, b1: -0.3, b2: -0.2, hd: 2, hr: -0.04 },
+      { bob: 1.5, sway: 0.2, tilt: 0.02, ra: [75,50,79,42], wr: 0.25, wk: 0.85, b1: -0.1, b2: 0, hd: 1, hr: -0.02 }
     ],
     ogre: [
       { bob: 1.5, sway: -0.5, tilt: -0.03, a1: -0.4, a2: 0.5, wr: 0.1, wk: 0.95, b1: -0.05, b2: 0.05, hd: 0, hr: 0.02 },
@@ -800,7 +800,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     var AT = at == null ? null : MEL.skeleton[at];
     var P = AT ? atkP(AT) : gait(ph, { bob: 2.6, sway: 0.6, tilt: 0.018, lift: 8, stride: 1.6 }), bob = P.bob;
     var fL = P.fwdL, fR = P.fwdR, AL = limb2(33, 41, -10, 14, -1, 13, AT ? AT.b1 : fL * 0.1, AT ? AT.b2 : -fL * 0.5), lhx = AL[2], lhy = AL[3];
-    var RA = AT ? limb2(63, 41, 9, 11, 2, -14, AT.a1, AT.a2) : [72 - fR * 1.6, 52 - fR * 2.5, 74 - fR * 2, 38 - fR * 4], rhx = RA[2], rhy = RA[3] - 2, wr = AT ? AT.wr : -fR * 0.1;
+    var RA = AT ? AT.ra || limb2(63, 41, 9, 11, 2, -14, AT.a1, AT.a2) : [72 - fR * 1.6, 52 - fR * 2.5, 74 - fR * 2, 38 - fR * 4], rhx = RA[2], rhy = RA[3] - 2, wr = AT ? AT.wr : -fR * 0.1;
     function up() { g.translate(P.sway, bob); g.translate(48, 66); g.rotate(P.tilt); g.translate(-48, -66); }
     g.lineWidth = 1; g.strokeStyle = RIMC;
     g.save(); up();
@@ -815,7 +815,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     bn(g, [33, 41, 48, 38, 63, 41], 2.8);
     bn(g, [33, 41, AL[0], AL[1], lhx, lhy], 3.6); g.fillStyle = '#d2c9ad'; g.beginPath(); g.ellipse(lhx, lhy + 2, 3.6, 4, 0, 0, 6.2832); g.fill(); g.stroke();
     bn(g, [63, 41, RA[0], RA[1], rhx, rhy + 2], 3.6); g.fillStyle = '#d2c9ad'; g.beginPath(); g.arc(rhx, rhy, 3.6, 0, 6.2832); g.fill(); g.stroke();
-    g.save(); g.translate(rhx, rhy); g.rotate(wr); g.scale(1, AT ? (AT.wk || 1) : 1); g.translate(-74, -36);
+    g.save(); g.translate(rhx, rhy); g.rotate(wr); g.scale(1, AT ? (AT.wk || 1) : 0.82); g.translate(-74, -36);
     g.beginPath(); g.moveTo(73, 34); g.lineTo(77, 34); g.lineTo(78, 6); g.lineTo(75, 1); g.lineTo(72, 6); g.closePath(); g.fillStyle = lin(g, 72, 0, 78, 0, '#b8b8b0', '#5a4a3a'); g.fill(); g.stroke(); g.fillStyle = '#3a2a1a'; g.fillRect(68, 33, 14, 3);
     g.restore();
     g.save(); g.translate(0, P.hd); g.translate(48, 34); g.rotate(P.hr); g.translate(-48, -34);
