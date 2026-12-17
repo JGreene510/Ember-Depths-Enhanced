@@ -1125,18 +1125,18 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
 
   /* demon knight: same rig as the skeleton, heavier. ph = null is idle, ph in [0,1) a walk frame, at = attack frame 0-5. */
   MEL.knight = [
-    { bob: 1.5, sway: -0.4, tilt: -0.03, a1: -0.40, a2: 0.40, wr: 0.10, wk: 0.93, b1: 0.15, b2: 0.1, hd: 0, hr: 0.02 },
-    { bob: 0.5, sway: -0.7, tilt: -0.05, a1: -0.85, a2: 0.85, wr: 0.08, wk: 0.78, b1: 0.35, b2: 0.2, hd: -0.5, hr: 0.03 },
-    { bob: -1.2, sway: -1.0, tilt: -0.07, a1: -1.30, a2: 1.30, wr: 0.0, wk: 0.60, b1: 0.6, b2: 0.3, hd: -1.2, hr: 0.05 },
-    { bob: 4.0, sway: 0.6, tilt: 0.06, a1: -0.10, a2: 3.15, wr: -2.60, wk: 0.78, b1: -0.4, b2: -0.3, hd: 2.5, hr: -0.04 },
-    { bob: 3.5, sway: 0.9, tilt: 0.07, a1: 0.15, a2: 3.17, wr: -2.45, wk: 0.82, b1: -0.3, b2: -0.2, hd: 2, hr: -0.05 },
-    { bob: 1.8, sway: 0.4, tilt: 0.03, a1: -0.35, a2: 0.90, wr: 0.28, wk: 0.85, b1: -0.1, b2: 0, hd: 1, hr: -0.02 }
+    { bob: 1.5, sway: -0.4, tilt: -0.03, ra: [80,56,86,47], wr: 0.10, wk: 0.93, b1: 0.15, b2: 0.1, hd: 0, hr: 0.02 },
+    { bob: 0.5, sway: -0.7, tilt: -0.05, ra: [84,48,87,37], wr: 0.08, wk: 0.78, b1: 0.35, b2: 0.2, hd: -0.5, hr: 0.03 },
+    { bob: -1.2, sway: -1.0, tilt: -0.07, ra: [84,39,85,27], wr: 0.0, wk: 0.52, b1: 0.6, b2: 0.3, hd: -1.2, hr: 0.05 },
+    { bob: 4.0, sway: 0.6, tilt: 0.06, ra: [82,56,85,66], wr: -2.60, wk: 0.64, b1: -0.4, b2: -0.3, hd: 2.5, hr: -0.04 },
+    { bob: 3.5, sway: 0.9, tilt: 0.07, ra: [80,58,79,69], wr: -2.45, wk: 0.62, b1: -0.3, b2: -0.2, hd: 2, hr: -0.05 },
+    { bob: 1.8, sway: 0.4, tilt: 0.03, ra: [81,56,85,47], wr: 0.17, wk: 0.85, b1: -0.1, b2: 0, hd: 1, hr: -0.02 }
   ];
   function knightArt(g, ph, at) {
     var AT = at == null ? null : MEL.knight[at];
     var P = AT ? atkP(AT) : gait(ph, { bob: 2.4, sway: 0.9, tilt: 0.02, lift: 7, stride: 1.6 }), bob = P.bob, fL = P.fwdL, fR = P.fwdR;
     var AL = limb2(30, 46, -10, 12, 4, 12, AT ? AT.b1 : fL * 0.1, AT ? AT.b2 : -fL * 0.4);
-    var RA = AT ? limb2(66, 46, 10, 8, 0, -12, AT.a1, AT.a2) : [76 - fR * 1.3, 54 - fR * 2, 76 - fR * 1.6, 42 - fR * 3], wr = AT ? AT.wr : -fR * 0.08;
+    var RA = AT ? AT.ra : [80 - fR * 0.6, 57 - fR * 1.2, 86 - fR * 0.8, 49 - fR * 2], wr = AT ? AT.wr : -fR * 0.08;
     function up() { g.translate(P.sway, bob); g.translate(48, 72); g.rotate(P.tilt); g.translate(-48, -72); }
     var fl = P.s * 3.5 - P.sway * 1.5, hem = Math.abs(P.s) * 3;   /* cape lags behind the body */
     g.lineWidth = 1; g.strokeStyle = RIMC;
@@ -1156,11 +1156,13 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     g.strokeStyle = '#ff3b2f'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(48, 42); g.lineTo(47, 54); g.lineTo(50, 60); g.lineTo(48, 70); g.moveTo(40, 50); g.lineTo(44, 56); g.moveTo(56, 52); g.lineTo(52, 58); g.stroke(); g.strokeStyle = RIMC; g.lineWidth = 1;
     g.fillStyle = '#3a3c48'; g.fillRect(34, 66, 28, 5);
     lmb(g, [30, 46, AL[0], AL[1], AL[2], AL[3]], 8, '#363846'); lmb(g, [66, 46, RA[0], RA[1], RA[2], RA[3]], 8, '#363846');
+    [[25, 1], [71, -1]].forEach(function (p) { var x = p[0], d = p[1]; g.beginPath(); g.ellipse(x, 42, 11, 8, 0, 0, 6.2832); g.fillStyle = rgrad(g, x - 3, 39, 1, 13, '#5a5e70', '#1a1c24'); g.fill(); g.stroke(); shape(g, [x - 4, 36, x + 3, 36, x + d * 2 - d * 1, 26], '#2a2c36'); shape(g, [x + d * 4, 38, x + d * 9, 38, x + d * 13, 30], '#2a2c36'); });
+    /* sword and hand go on top of the pauldron so the armor never swallows them */
     g.save(); g.translate(RA[2], RA[3]); g.rotate(wr); g.scale(1, AT ? AT.wk : 1); g.translate(-76, -42);
     g.beginPath(); g.moveTo(73, 42); g.lineTo(79, 42); g.lineTo(79, 8); g.lineTo(76, 1); g.lineTo(73, 8); g.closePath(); g.fillStyle = lin(g, 73, 0, 79, 0, '#d4d8e4', '#5a5e6e'); g.fill(); g.stroke();
     g.strokeStyle = '#ff3b2f'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(76, 38); g.lineTo(76, 10); g.stroke(); g.strokeStyle = RIMC; g.lineWidth = 1; g.fillStyle = '#1a1b22'; g.fillRect(68, 41, 16, 4);
     g.restore();
-    [[25, 1], [71, -1]].forEach(function (p) { var x = p[0], d = p[1]; g.beginPath(); g.ellipse(x, 42, 11, 8, 0, 0, 6.2832); g.fillStyle = rgrad(g, x - 3, 39, 1, 13, '#5a5e70', '#1a1c24'); g.fill(); g.stroke(); shape(g, [x - 4, 36, x + 3, 36, x + d * 2 - d * 1, 26], '#2a2c36'); shape(g, [x + d * 4, 38, x + d * 9, 38, x + d * 13, 30], '#2a2c36'); });
+    g.beginPath(); g.arc(RA[2], RA[3], 5.5, 0, 6.2832); g.fillStyle = rgrad(g, RA[2] - 2, RA[3] - 2, 1, 7, '#5a5e70', '#1a1c24'); g.fill(); g.stroke();   /* gauntlet, drawn over the grip and clear of the pauldron */
     g.translate(0, P.hd); g.translate(48, 38); g.rotate(P.hr); g.translate(-48, -38);
     [[-1], [1]].forEach(function (q) { var d = q[0], X = function (x) { return d < 0 ? x : 96 - x; }; g.beginPath(); g.moveTo(X(38), 16); g.bezierCurveTo(X(26), 14, X(20), 8, X(16), -2); g.bezierCurveTo(X(24), 12, X(32), 20, X(40), 24); g.closePath(); g.fillStyle = lin(g, X(16), 0, X(38), 22, '#6a6a60', '#1a1a18'); g.fill(); g.stroke(); });
     g.beginPath(); g.ellipse(48, 27, 13, 15, 0, 0, 6.2832); g.fillStyle = rgrad(g, 43, 20, 2, 20, '#5e6274', '#14161e'); g.fill(); g.stroke();
