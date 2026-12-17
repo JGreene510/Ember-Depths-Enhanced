@@ -1128,9 +1128,9 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     { bob: 1.5, sway: -0.4, tilt: -0.03, a1: -0.40, a2: 0.40, wr: 0.10, wk: 0.93, b1: 0.15, b2: 0.1, hd: 0, hr: 0.02 },
     { bob: 0.5, sway: -0.7, tilt: -0.05, a1: -0.85, a2: 0.85, wr: 0.08, wk: 0.78, b1: 0.35, b2: 0.2, hd: -0.5, hr: 0.03 },
     { bob: -1.2, sway: -1.0, tilt: -0.07, a1: -1.30, a2: 1.30, wr: 0.0, wk: 0.60, b1: 0.6, b2: 0.3, hd: -1.2, hr: 0.05 },
-    { bob: 4.0, sway: 0.6, tilt: 0.06, a1: 0.25, a2: -1.75, wr: -2.95, wk: 0.78, b1: -0.4, b2: -0.3, hd: 2.5, hr: -0.04 },
-    { bob: 3.5, sway: 0.9, tilt: 0.07, a1: 0.55, a2: -2.55, wr: -3.05, wk: 0.82, b1: -0.3, b2: -0.2, hd: 2, hr: -0.05 },
-    { bob: 1.8, sway: 0.4, tilt: 0.03, a1: -0.75, a2: -1.40, wr: 0.90, wk: 0.85, b1: -0.1, b2: 0, hd: 1, hr: -0.02 }
+    { bob: 4.0, sway: 0.6, tilt: 0.06, a1: -0.10, a2: 3.15, wr: -2.60, wk: 0.78, b1: -0.4, b2: -0.3, hd: 2.5, hr: -0.04 },
+    { bob: 3.5, sway: 0.9, tilt: 0.07, a1: 0.15, a2: 3.17, wr: -2.45, wk: 0.82, b1: -0.3, b2: -0.2, hd: 2, hr: -0.05 },
+    { bob: 1.8, sway: 0.4, tilt: 0.03, a1: -0.35, a2: 0.90, wr: 0.28, wk: 0.85, b1: -0.1, b2: 0, hd: 1, hr: -0.02 }
   ];
   function knightArt(g, ph, at) {
     var AT = at == null ? null : MEL.knight[at];
@@ -3726,8 +3726,15 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     return out;
   }
   var wcv = null, wgc = null, wover = null;
+  /* The wand and sword are ~2 ms of vector drawing. While you stand or walk they only bob or pulse slowly, so that layer is
+     redrawn at about 20 (idle) or 30 (walking) fps and the finished bitmap is reused in between; swings and casts still redraw every frame. */
+  var wLastT = -1, wSig = '';
   function gritWrap(fn) {
     return function (time) {
+      var anim = p.swing > 0 || p.castAnim > 0, mv = keys.w || keys.s || keys.a || keys.d || Math.hypot(pad.f, pad.s) > 0.1;
+      var sig = [p.spell, p.known[0], p.known[1], p.known[2], swordTier(), wandTier(), over, anim, mv].join();
+      if (wcv && !anim && sig === wSig && time >= wLastT && time - wLastT < (mv ? 0.028 : 0.045)) { ctx.drawImage(wcv, 0, 0); return; }
+      wSig = sig; wLastT = time;
       if (!wcv) {
         wcv = document.createElement('canvas'); wcv.width = SW; wcv.height = SH; wgc = wcv.getContext('2d');
         var nc = document.createElement('canvas'); nc.width = nc.height = 96; var ng = nc.getContext('2d'), d = ng.createImageData(96, 96);
@@ -4186,7 +4193,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
 
   /* lay each menu out at one design size, then scale all of it together to fit the view */
   function fitMenus() {
-    var list = document.querySelectorAll('.overlay'), narrow = window.matchMedia('(max-width: 600px)').matches;
+    var list = document.querySelectorAll('.overlay'), narrow = narrowMQ.matches;
     for (var i = 0; i < list.length; i++) {
       var o = list[i]; if (o.hidden) continue;
       var f = o.firstElementChild;
@@ -4205,7 +4212,22 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
       if (Math.abs(z - cur) > 0.005 || !f.style.zoom) f.style.zoom = z;
     }
   }
-  (function loop() { fitMenus(); requestAnimationFrame(loop); })();
+  /* re-fit on resize, font load, or any change inside an overlay; plus a slow safety re-check while a menu is open */
+  var narrowMQ = window.matchMedia('(max-width: 600px)'), fitDirty = true, fitLast = 0;
+  function markFit() { fitDirty = true; }
+  window.addEventListener('resize', markFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(markFit);
+  if (window.MutationObserver) {
+    var fitMO = new MutationObserver(markFit);
+    Array.prototype.forEach.call(document.querySelectorAll('.overlay'), function (o) {
+      fitMO.observe(o, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    });
+  }
+  (function loop() {
+    var now = performance.now();
+    if (fitDirty || now - fitLast > 500) { fitDirty = false; fitLast = now; fitMenus(); }
+    requestAnimationFrame(loop);
+  })();
 
   var fpsEl = null, fpsN = 0, fpsT0 = 0;
   window.addEventListener('keydown', function (ev) {
@@ -4216,8 +4238,11 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     fpsEl.style.cssText = 'position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:9;pointer-events:none;font:600 13px monospace;color:#7dff8a;background:rgba(0,0,0,.7);padding:3px 8px';
     viewEl.appendChild(fpsEl); fpsN = 0; fpsT0 = performance.now();
   });
+  var capT = 0, pausedDrawT = 0;   /* CPU renderer: no benefit from 144/240 Hz, so skip frames closer than ~9 ms (60-100 Hz screens are untouched) */
   function frame(t) {
     requestAnimationFrame(frame);
+    if (t - capT < 9) return;
+    capT = t;
     if (fpsEl && (fpsN++, t - fpsT0 >= 500)) { fpsEl.textContent = Math.round(fpsN * 1000 / (t - fpsT0)) + ' fps'; fpsN = 0; fpsT0 = t; }
     var playInput = running && !paused && !shopping && !over && !cine;
     // Keep the aiming crosshair hidden during play. Pointer lock still captures
@@ -4227,7 +4252,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
     pollPad();
     if (cine) { stepCine(dt, t / 1000); return; }
-    if (paused) { render3d(t / 1000); drawMini(); hud(); return; }
+    if (paused) { if (t - pausedDrawT >= 66) { pausedDrawT = t; render3d(t / 1000); drawMini(); } hud(); return; }
     if (running && !shopping) update(dt); else if (!over) p.a += dt * 0.12;
     render3d(t / 1000); drawMini(); hud();
   }
