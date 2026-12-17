@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🔥 Ember Depths Enhanced
+# 🔥 Ember Depths Enhanced 🔥
 
 **A first-person fantasy dungeon crawler that runs right in your browser.**
-Sword in one hand, wand in the other, 25 floors between you and the Warlock.
+Sword in one hand, wand in the other, 25 floors between you and the end!
 
-### [🎮 Play it now](https://jgreene510.github.io/Ember-Depths-Enhanced/)
+### [🎮 Play it now 🎮](https://jgreene510.github.io/Ember-Depths-Enhanced/)
 
 No download. No install. No account.
 
