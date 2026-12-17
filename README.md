@@ -3,7 +3,7 @@
 # 🔥 Ember Depths Enhanced 🔥
 
 **A first-person fantasy dungeon crawler that runs right in your browser.**
-Sword in one hand, wand in the other, 25 floors between you and the end!
+Sword in one hand, wand in the other, 25 floors between you and survival!
 
 ### [🎮 Play it now 🎮](https://jgreene510.github.io/Ember-Depths-Enhanced/)
 
