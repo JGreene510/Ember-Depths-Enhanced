@@ -2245,6 +2245,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
       say('Game paused.', COL.gold);
     } else {
       closeRestartConfirm(); pauseAdjusting = false;
+      captureMouse();
       say('Resumed.', COL.bone);
     }
   }
@@ -2269,7 +2270,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
     overlay.querySelector('h2').textContent = title;
     overlay.querySelector('p').textContent = text;
     overlay.hidden = false;
-    var b = document.getElementById('again'); b.onclick = newGame; b.focus();
+    var b = document.getElementById('again'); b.onclick = function () { newGame(); captureMouse(); }; b.focus();
   }
   function gainXp(n) {
     p.xp += n;
@@ -3142,7 +3143,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
   }
   function refreshContinue() {
     var s = loadSave(), b = document.getElementById('cont');
-    if (s) { b.hidden = false; b.textContent = 'Continue: floor ' + s.depth + ', level ' + s.p.lvl; b.onclick = continueGame; } else b.hidden = true;
+    if (s) { b.hidden = false; b.textContent = 'Continue: floor ' + s.depth + ', level ' + s.p.lvl; b.onclick = function () { continueGame(); captureMouse(); }; } else b.hidden = true;
   }
 
   /* ---------- character window toggle ---------- */
@@ -3166,7 +3167,6 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
   function startCine(id, arg) {
     cine = { id: id, t: 0, dur: ({ intro: 27, reveal: 35, freed: 35, ending: 41 })[id] || 32, fired: {}, parts: [], lastStep: 0, lastB: 0, arg: arg || null };
     keys = {}; strikeReq = false; castReq = false; eproj = []; proj = [];
-    try { if (document.exitPointerLock) document.exitPointerLock(); } catch (e) {}
     viewEl.classList.add('cinema');
     musicPlay(id === 'intro' ? 'intro' : (id === 'ending' ? 'ending' : null), 1.0);
   }
@@ -4354,6 +4354,16 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
   }
   function mouseInputActive() { return running && !paused && !over && !shopping && !cine; }
   function clearMouseDrag() { dragX = null; dragMoved = 0; dragPointerId = null; }
+  /* Browsers only grant pointer lock from a user gesture, so call this from the click/key handler that
+     enters gameplay (Start, Continue, Resume, Descend again). Harmless if it is refused or already locked. */
+  function captureMouse() {
+    if (document.pointerLockElement || !cv.requestPointerLock) return;
+    if (window.matchMedia && !window.matchMedia('(pointer: fine)').matches) return;
+    try {
+      var lr = cv.requestPointerLock();
+      if (lr && typeof lr.catch === 'function') lr.catch(function () {});
+    } catch (e) {}
+  }
   window.addEventListener('blur', function () { keys = {}; clearMouseDrag(); });
 
   cv.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
@@ -4427,7 +4437,7 @@ button.primary { background: linear-gradient(#f09a52, #c85a1c); border-color: #f
       if (b) keys[b.getAttribute('data-k')] = false;
     }, true);
   });
-  document.getElementById('start').onclick = function () { newGame(true); };
+  document.getElementById('start').onclick = function () { newGame(true); captureMouse(); };
   document.getElementById('mute').onclick = function (ev) { setMuted(!AU.muted); ev.currentTarget.blur(); };
   ['musicBtn', 'menuMusicBtn', 'pauseMusicBtn'].forEach(function (id) {
     var el = document.getElementById(id);
